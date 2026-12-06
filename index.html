@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173f35">
+<title>MONEY COME</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6f0;color:#203b32;font-family:Arial,sans-serif}
+header{background:#173f35;color:white;padding:25px 20px 30px;border-radius:0 0 25px 25px}
+header small{letter-spacing:3px;color:#c9d9c9}
+header h1{margin:10px 0 4px;font-size:27px}
+header p{margin:0;color:#d5e0d6;font-size:13px}
+main{max-width:600px;margin:auto;padding:18px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-3px}
+.stat{background:white;border-radius:15px;padding:14px 9px;box-shadow:0 3px 15px #173f3510}
+.stat small{font-size:11px;color:#7c8981}
+.stat strong{display:block;font-size:17px;margin-top:8px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:25px 0 14px}
+.section h2{font-size:18px;margin:0}
+button{border:0;border-radius:10px;padding:11px 15px;background:#173f35;color:white;font-weight:bold}
+.month{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.month button{background:#e7ece5;color:#173f35;padding:8px 13px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:white;padding:12px;border-radius:16px}
+.dayname,.date{min-height:43px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.dayname{color:#87948b;font-size:11px}
+.date{border-radius:9px;position:relative;flex-direction:column;gap:3px}
+.date.today{background:#173f35;color:white}
+.date.selected{outline:2px solid #91a98f}
+.dot{width:5px;height:5px;background:#d39b55;border-radius:50%}
+.bill{background:white;border-radius:14px;padding:15px;margin:10px 0;display:flex;align-items:center;gap:12px}
+.bill input{width:19px;height:19px;accent-color:#173f35}
+.bill-info{flex:1;min-width:0}
+.bill-info strong{display:block;font-size:14px}
+.bill-info small{color:#89948d}
+.amount{font-weight:bold;font-size:14px}
+.paid{text-decoration:line-through;opacity:.5}
+.empty{color:#89948d;text-align:center;padding:22px;font-size:13px}
+form{background:white;padding:16px;border-radius:16px;display:grid;gap:10px}
+input,select{width:100%;padding:12px;border:1px solid #dce2da;border-radius:9px;font-size:15px;background:white}
+label{font-size:12px;color:#718078}
+footer{text-align:center;color:#9aa49b;font-size:11px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+  <small>HOUSEHOLD FINANCE</small>
+  <h1>MONEY COME</h1>
+  <p>每笔账，清清楚楚。</p>
+</header>
+<main>
+  <div class="summary">
+    <div class="stat"><small>本月总账单</small><strong id="total">RM 0.00</strong></div>
+    <div class="stat"><small>已付款</small><strong id="paid">RM 0.00</strong></div>
+    <div class="stat"><small>待付款</small><strong id="unpaid">RM 0.00</strong></div>
+  </div>
+
+  <div class="section"><h2>账单日历</h2></div>
+  <div class="month">
+    <button onclick="changeMonth(-1)">‹</button>
+    <strong id="monthLabel"></strong>
+    <button onclick="changeMonth(1)">›</button>
+  </div>
+  <div class="calendar" id="calendar"></div>
+
+  <div class="section">
+    <h2 id="listTitle">本月账单</h2>
+    <button onclick="showForm()">＋ 添加账单</button>
+  </div>
+  <div id="billList"></div>
+
+  <div id="addArea" hidden>
+    <div class="section"><h2>新增账单</h2></div>
+    <form id="billForm">
+      <label>账单名称</label>
+      <input id="title" placeholder="例如：房租、水电费" required>
+      <label>金额（RM）</label>
+      <input id="amount" type="number" min="0" step="0.01" placeholder="0.00" required>
+      <label>到期日期</label>
+      <input id="due" type="date" required>
+      <label><input id="recurring" type="checkbox" style="width:auto"> 每月重复（标记）</label>
+      <input id="notes" placeholder="备注（选填）">
+      <button type="submit">保存账单</button>
+      <button type="button" onclick="hideForm()" style="background:#e7ece5;color:#173f35">取消</button>
+    </form>
+  </div>
+</main>
+<footer>MONEY COME · HOUSEHOLD BILL CALENDAR</footer>
+<script>
+let bills=JSON.parse(localStorage.getItem('moneyComeBills')||'[]');
+let shown=new Date();
+let selected='';
+const money=n=>'RM '+Number(n).toFixed(2);
+function save(){localStorage.setItem('moneyComeBills',JSON.stringify(bills));render()}
+function changeMonth(n){shown.setMonth(shown.getMonth()+n);selected='';render()}
+function showForm(){document.getElementById('addArea').hidden=false}
+function hideForm(){document.getElementById('addArea').hidden=true}
+function render(){
+ const y=shown.getFullYear(),m=shown.getMonth();
+ document.getElementById('monthLabel').textContent=shown.toLocaleDateString('en-MY',{month:'long',year:'numeric'});
+ const monthBills=bills.filter(b=>b.due.startsWith(`${y}-${String(m+1).padStart(2,'0')}`));
+ const total=monthBills.reduce((s,b)=>s+Number(b.amount),0);
+ const paid=monthBills.filter(b=>b.done).reduce((s,b)=>s+Number(b.amount),0);
+ document.getElementById('total').textContent=money(total);
+ document.getElementById('paid').textContent=money(paid);
+ document.
